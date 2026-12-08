@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do Mentor · MENC</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3949ab">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%233949ab%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EM%3C/text%3E%3C/svg%3E">
+<style>
+:root{--pri:#3949ab;--pri2:#e8eaf6;--txt:#1f2430;--sub:#6b7280;--bg:#f4f5fa;--ok:#2e7d32;--warn:#ef6c00;--err:#c62828;--bor:#e3e5ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+header{background:var(--pri);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px;flex:1}
+header button{border:0;background:rgba(255,255,255,.18);color:#fff;padding:8px 12px;border-radius:8px;font-size:14px;cursor:pointer}
+main{max-width:900px;margin:0 auto;padding:12px}
+.resumo{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.resumo div{flex:1;min-width:110px;background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.resumo b{display:block;font-size:24px}
+.resumo span{font-size:12px;color:var(--sub)}
+input{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--bor);border-radius:10px}
+label{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px}
+.aluno{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer}
+.aluno.inativo{opacity:.55}
+.topo{display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.verde{background:var(--ok)}.amarelo{background:var(--warn)}.vermelho{background:var(--err)}.cinza{background:#b0b5c3}
+.nome{font-weight:700;flex:1}
+.sub{color:var(--sub);font-size:13px}
+.nums{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.nums div{flex:1;min-width:80px;background:var(--bg);border-radius:8px;padding:6px;text-align:center}
+.nums b{display:block;font-size:16px}
+.nums span{font-size:11px;color:var(--sub)}
+.btn{display:inline-block;border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600;background:var(--pri);color:#fff;cursor:pointer;text-decoration:none;text-align:center}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.zap{background:#1f9d55}
+.btn.perigo{background:#fdecea;color:var(--err)}
+.btn.apagar{background:var(--err);color:#fff}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.linkbox{background:var(--bg);border-radius:8px;padding:10px;font-size:13px;word-break:break-all;margin-top:8px}
+.modal{display:none;position:fixed;inset:0;background:rgba(20,24,40,.45);z-index:20;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 8px}
+.caixa{background:#fff;width:100%;max-width:760px;border-radius:16px;padding:18px}
+.caixa h3{margin:0 0 4px}
+h4{margin:18px 0 6px;font-size:13px;text-transform:uppercase;color:var(--sub);letter-spacing:.04em}
+.colunas{display:flex;align-items:flex-end;gap:4px;height:110px}
+.colunas div{flex:1;background:var(--pri);border-radius:3px 3px 0 0;min-height:2px}
+.colunas div.zero{background:#e3e5ee}
+.eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--bor);vertical-align:top}
+th{color:var(--sub);font-size:12px;font-weight:600}
+.fechar{float:right;border:0;background:var(--pri2);color:var(--pri);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
+.vazio{text-align:center;padding:30px;color:var(--sub);background:#fff;border-radius:14px}
+#carregando{position:fixed;inset:0;background:rgba(255,255,255,.6);display:none;align-items:center;justify-content:center;z-index:30}
+.spin{width:42px;height:42px;border:4px solid var(--pri2);border-top-color:var(--pri);border-radius:50%;animation:g .8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#263238;color:#fff;padding:12px 16px;border-radius:10px;font-size:15px;z-index:40;display:none;max-width:92%;text-align:center}
+#toast.erro{background:var(--err)}
+.tab{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><h1>👨‍🏫 Painel do Mentor · MENC</h1><button onclick="novoAluno()">+ Aluno</button><button onclick="carregar()">↻</button></header>
+<main id="main"><div class="vazio">Carregando…</div></main>
+<div id="modal" class="modal" onclick="if(event.target===this)fechar()"><div class="caixa" id="caixa"></div></div>
+<div id="carregando"><div class="spin"></div></div>
+<div id="toast"></div>
+<script>
+const K = ((location.hash.match(/k=([a-z0-9]+)/i) || [])[1] || '').toLowerCase();
+let DADOS = null, FILTRO = '';
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function $(id) { return document.getElementById(id); }
+function p2(n) { return String(n).padStart(2, '0'); }
+function fmtMin(m) { m = Math.round(m || 0); const h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? p2(r) : '') : r + 'min'; }
+function dataBR(s) { const p = String(s).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; }
+const API = 'https://script.google.com/macros/s/AKfycbzokrPNoshQd-rTNNmgksYdX4XLtQcoBKzRxIkHrobgf9DJjjg4qWBhndB0sfo1T3QqxQ/exec';
+function api(fn, ...args) {
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', body: JSON.stringify({ fn: fn, args: [K].concat(args) }) })
+    .then(r => { if (!r.ok) throw new Error('Falha de conexão (' + r.status + '). Tente de novo.'); return r.json(); })
+    .then(j => { if (!j.ok) throw new Error(j.erro || 'Erro inesperado.'); return j.data; })
+    .catch(e => { throw new Error(/fetch|network|Load failed/i.test(e.message) ? 'Sem conexão. Verifique a internet e tente de novo.' : e.message); });
+}
+function load(on) { $('carregando').style.display = on ? 'flex' : 'none'; }
+function abrirModal(h) { $('caixa').innerHTML = h; $('modal').style.display = 'flex'; }
+function fechar() { $('modal').style.display = 'none'; }
+function toast(msg, erro) {
+  const t = $('toast'); t.textContent = msg; t.className = erro ? 'erro' : ''; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, erro ? 5000 : 2500);
+}
+function chamar(fn, ...a) {
+  load(true);
+  return api(fn, ...a).then(d => { load(false); if (d && d.alunos) { DADOS = d; render(); } return d; })
+    .catch(e => { load(false); toast((e && e.message) || String(e), true); return null; });
+}
+
+function cor(a) {
+  if (!a.ativo || a.diasSem == null) return 'cinza';
+  if (a.diasSem <= 1) return 'verde';
+  if (a.diasSem <= 3) return 'amarelo';
+  return 'vermelho';
+}
+function textoUltima(a) {
+  if (!a.ativo) return 'link desativado';
+  if (a.diasSem == null) return a.ultimoAcesso ? 'abriu o app, mas ainda não registrou estudo' : 'ainda não abriu o link';
+  if (a.diasSem === 0) return 'estudou hoje';
+  if (a.diasSem === 1) return 'estudou ontem';
+  return 'sem estudar há ' + a.diasSem + ' dias (último: ' + dataBR(a.ultima) + ')';
+}
+
+function carregar() {
+  if (!K) { $('main').innerHTML = '<div class="vazio">Acesso restrito.</div>'; return; }
+  chamar('getPainel');
+}
+
+function render() {
+  const al = DADOS.alunos.filter(a => a.ativo);
+  const ativos = al.filter(a => a.diasAtivos7 > 0).length;
+  const parados = al.filter(a => a.diasSem == null || a.diasSem >= 4).length;
+  $('main').innerHTML = `<div class="resumo"><div><b>${al.length}</b><span>alunos ativos</span></div>
+    <div><b>${ativos}</b><span>estudaram nos últimos 7 dias</span></div>
+    <div><b style="color:var(--err)">${parados}</b><span>parados há 4+ dias ou sem registro</span></div></div>
+    <input placeholder="Buscar aluno…" value="${esc(FILTRO)}" oninput="FILTRO=this.value.toLowerCase();renderLista()" style="margin-bottom:12px">
+    <div id="lista"></div><div class="sub" style="text-align:center;margin:10px">Atualizado em ${esc(DADOS.geradoEm)}</div>`;
+  renderLista();
+}
+
+function renderLista() {
+  const el = $('lista');
+  if (!DADOS.alunos.length) {
+    el.innerHTML = '<div class="vazio">Nenhum aluno cadastrado.<br><br><button class="btn" onclick="novoAluno()">Cadastrar o primeiro aluno</button></div>';
+    return;
+  }
+  const lista = DADOS.alunos.filter(a => !FILTRO || (a.nome + ' ' + a.concurso).toLowerCase().includes(FILTRO));
+  el.innerHTML = lista.map(a => {
+    const i = DADOS.alunos.indexOf(a);
+    return `<div class="aluno ${a.ativo ? '' : 'inativo'}" onclick="abrir(${i})"><div class="topo"><span class="dot ${cor(a)}"></span>
+      <span class="nome">${esc(a.nome)}</span><span class="sub">${esc(a.concurso)}</span></div>
+      <div class="sub" style="margin-top:4px">${esc(textoUltima(a))}${a.cicloAtivo ? ' · ciclo: ' + esc(a.cicloAtivo) : ''}</div>
+      <div class="nums"><div><b>${fmtMin(a.min7)}</b><span>7 dias</span></div><div><b>${a.diasAtivos7}/7</b><span>dias ativos</span></div>
+      <div><b>${fmtMin(a.min30)}</b><span>30 dias</span></div><div><b>${a.q30}</b><span>questões 30d</span></div>
+      <div><b>${a.pct30 == null ? '–' : a.pct30 + '%'}</b><span>acerto 30d</span></div></div></div>`;
+  }).join('');
+}
+
+/* ----- cadastro e link ----- */
+function novoAluno() {
+  abrirModal(`<button class="fechar" onclick="fechar()">Fechar</button><h3>Novo aluno</h3>
+    <label>Nome</label><input id="n_nome" placeholder="Nome do aluno">
+    <label>Concurso ou cargo</label><input id="n_conc" placeholder="Ex.: TJBA – Técnico Judiciário">
+    <div class="acoes"><button class="btn" onclick="salvarAluno()">Cadastrar e gerar link</button></div>`);
+  $('n_nome').focus();
+}
+function salvarAluno() {
+  const nome = $('n_nome').value.trim();
+  if (!nome) return toast('Informe o nome do aluno.', true);
+  chamar('criarAluno', { nome: nome, concurso: $('n_conc').value.trim() }).then(d => {
+    if (!d) return;
+    const i = d.alunos.findIndex(a => a.nome === nome && a.ativo && !a.ultimoAcesso);
+    fechar(); toast('Aluno cadastrado ✔');
+    if (i >= 0) abrir(i);
+  });
+}
+function msgZap(a) {
+  return 'Olá, ' + a.nome.split(' ')[0] + '! Este é o seu Gerenciador de Estudos: ' + a.link +
+    '\n\nAbra no celular e toque em "Adicionar à tela inicial" para usar como aplicativo. O link é pessoal: não compartilhe.';
+}
+function copiarLink(i) {
+  const a = DADOS.alunos[i];
+  const ok = () => toast('Link copiado ✔');
+  const alt = () => { const el = $('lk'); const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); ok(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(a.link).then(ok).catch(alt); else alt();
+}
+function alternar(i) {
+  const a = DADOS.alunos[i];
+  if (a.ativo && !confirm('Desativar o link de ' + a.nome + '? Os dados ficam guardados e você pode reativar depois.')) return;
+  chamar('definirAtivo', a.id, !a.ativo).then(d => { if (d) fechar(); });
+}
+function trocarLink(i) {
+  const a = DADOS.alunos[i];
+  if (!confirm('Gerar um novo link para ' + a.nome + '? O link atual para de funcionar.')) return;
+  chamar('novoLink', a.id).then(d => { if (d) abrir(i); });
+}
+
+function excluirTotal(i) {
+  const a = DADOS.alunos[i];
+  const r = prompt('Isto apaga ' + a.nome + ' e TODOS os ciclos e registros dele, sem possibilidade de recuperar.\n\nPara confirmar, digite EXCLUIR:');
+  if (r === null) return;
+  if (r.trim().toUpperCase() !== 'EXCLUIR') return toast('Exclusão cancelada: a palavra não confere.', true);
+  chamar('excluirAluno', a.id).then(d => { if (d) { fechar(); toast('Aluno e dados excluídos ✔'); } });
+}
+
+/* ----- detalhe do aluno ----- */
+function abrir(i) {
+  const a = DADOS.alunos[i];
+  load(true);
+  api('getAluno', a.id).then(d => {
+    load(false);
+    const max = Math.max(60, ...d.dias.map(x => x.min));
+    let h = `<button class="fechar" onclick="fechar()">Fechar</button><h3>${esc(a.nome)}</h3>
+      <div class="sub">${esc(a.concurso)} · ${esc(textoUltima(a))}</div>
+      <h4>Link pessoal</h4>
+      ${a.ativo ? `<div class="linkbox" id="lk">${esc(a.link)}</div>
+      <div class="acoes"><button class="btn sec" onclick="copiarLink(${i})">Copiar link</button>
+        <a class="btn zap" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msgZap(a))}">Enviar pelo WhatsApp</a>
+        <button class="btn sec" onclick="trocarLink(${i})">Gerar novo link</button>
+        <button class="btn perigo" onclick="alternar(${i})">Desativar</button></div>`
+      : `<div class="sub">Link desativado.</div><div class="acoes"><button class="btn" onclick="alternar(${i})">Reativar</button></div>`}
+      <div class="acoes"><button class="btn apagar" onclick="excluirTotal(${i})">Excluir permanentemente</button></div>
+      <h4>Últimos 14 dias</h4><div class="colunas">${d.dias.map(x => `<div class="${x.min ? '' : 'zero'}" title="${dataBR(x.data)}: ${fmtMin(x.min)}" style="height:${Math.max(2, Math.round(x.min / max * 100))}%"></div>`).join('')}</div>
+      <div class="eixo"><span>${dataBR(d.dias[0].data).slice(0, 5)}</span><span>hoje</span></div>`;
+    h += '<h4>Ciclos</h4>' + (d.ciclos.length ? d.ciclos.map(c => `<div class="sub" style="margin-bottom:6px"><b>${esc(c.nome)}</b>${c.ativo ? ' (em uso)' : ''} · ${c.tipo === 'ciclo' ? (c.voltas + ' volta(s) completa(s)') : 'rotina'}<br>${c.itens.map(it => esc(it.disciplina) + (c.tipo === 'ciclo' ? ' ' + fmtMin(it.feitoVolta) + '/' + fmtMin(it.minutosMeta) : '')).join(' · ')}</div>`).join('') : '<div class="sub">Nenhum ciclo criado ainda.</div>');
+    h += '<h4>Disciplinas (30 dias)</h4>';
+    h += d.porDisc.length ? `<div class="tab"><table><tr><th>Disciplina</th><th>Tempo</th><th>Questões</th><th>Acerto</th></tr>
+      ${d.porDisc.map(x => `<tr><td>${esc(x.disciplina)}</td><td>${fmtMin(x.min)}</td><td>${x.q}</td><td>${x.q ? Math.round(x.a / x.q * 100) + '%' : '–'}</td></tr>`).join('')}</table></div>`
+      : '<div class="sub">Sem registros nos últimos 30 dias.</div>';
+    h += '<h4>Últimos registros</h4>';
+    h += d.ultimos.length ? `<div class="tab"><table><tr><th>Data</th><th>Disciplina</th><th>Tipo</th><th>Tempo</th><th>Q/A</th><th>Onde parou · obs.</th></tr>
+      ${d.ultimos.map(r => `<tr><td>${dataBR(r.data).slice(0, 5)}${r.inicio ? '<br><span class="sub">' + esc(r.inicio) + '</span>' : ''}</td><td>${esc(r.disciplina)}</td><td>${esc(r.tipo)}</td>
+      <td>${fmtMin(r.minutos)}</td><td>${r.questoes ? r.acertos + '/' + r.questoes : '–'}</td>
+      <td>${esc(r.ondeParou)}${r.obs ? '<br><span class="sub">' + esc(r.obs) + '</span>' : ''}</td></tr>`).join('')}</table></div>`
+      : '<div class="sub">Nenhum registro.</div>';
+    abrirModal(h);
+  }).catch(e => { load(false); toast(e.message || e, true); });
+}
+
+carregar();
+</script>
+</body>
+</html>

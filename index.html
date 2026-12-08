@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerenciador de Estudos · MENC</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3949ab">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estudos MENC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%233949ab%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EM%3C/text%3E%3C/svg%3E">
+<style>
+:root{--pri:#3949ab;--pri2:#e8eaf6;--txt:#1f2430;--sub:#6b7280;--bg:#f4f5fa;--card:#fff;--ok:#2e7d32;--ok2:#e8f5e9;--warn:#ef6c00;--err:#c62828;--bor:#e3e5ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:16px;-webkit-tap-highlight-color:transparent}
+header{background:var(--pri);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px;font-weight:600}
+header small{opacity:.85;font-size:13px}
+main{max-width:560px;margin:0 auto;padding:12px 12px 96px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{font-size:13px;margin:0 0 8px;color:var(--sub);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.destaque{border:2px solid var(--pri2)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bor);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 0 8px;font-size:12px;color:var(--sub);cursor:pointer}
+nav button b{display:block;font-size:20px;line-height:1.3}
+nav button.on{color:var(--pri);font-weight:700}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:600;background:var(--pri);color:#fff;cursor:pointer;text-align:center}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.verde{background:var(--ok)}
+.btn.perigo{background:#fdecea;color:var(--err)}
+.btn.grande{width:100%;padding:16px;font-size:18px;margin-top:8px}
+.btn.peq{padding:8px 12px;font-size:14px}
+.link{background:none;border:0;color:var(--sub);text-decoration:underline;font-size:14px;padding:10px 0 0;cursor:pointer;width:100%}
+.linha{display:flex;gap:8px;align-items:center}
+.cresce{flex:1;min-width:0}
+.acoes{flex-wrap:wrap;margin-top:10px}
+.sub{color:var(--sub);font-size:14px}
+.centro{text-align:center}
+.tempo{font-size:58px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0;letter-spacing:1px}
+.disc-grande{font-size:22px;font-weight:700;margin:2px 0 4px}
+.parou{background:#fff8e1;border-radius:8px;padding:8px 10px;font-size:14px;margin-top:8px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--pri2);color:var(--pri);white-space:nowrap}
+.tag.ok{background:var(--ok2);color:var(--ok)}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stats>div{flex:1;background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stats b{display:block;font-size:20px}
+.stats span{font-size:12px;color:var(--sub)}
+.item{padding:10px 0;border-top:1px solid var(--bor)}
+.item:first-of-type{border-top:0}
+.item.atual{background:linear-gradient(90deg,var(--pri2),transparent);margin:0 -14px;padding:10px 14px}
+.item .nome{font-weight:600}
+.barra{height:8px;background:#eceef5;border-radius:6px;overflow:hidden;margin-top:6px}
+.barra i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.barra i.cheia{background:var(--ok)}
+.play{border:0;background:var(--pri);color:#fff;width:40px;height:40px;border-radius:50%;font-size:16px;cursor:pointer;flex:none}
+label{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--bor);border-radius:10px;background:#fff;color:var(--txt);font-family:inherit}
+textarea{min-height:70px}
+label.chk{display:flex;gap:10px;align-items:flex-start;color:var(--txt);font-size:15px}
+label.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+.seg{display:flex;background:#eceef5;border-radius:10px;padding:3px;margin:10px 0}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:8px;font-size:15px;color:var(--sub);cursor:pointer}
+.seg button.on{background:#fff;color:var(--pri);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.ed-item{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.ed-item .num{width:20px;color:var(--sub);font-size:13px;text-align:right;flex:none}
+.ed-item input.min{width:72px;flex:none;padding:11px 6px;text-align:center}
+.ic{border:0;background:#eceef5;width:34px;height:40px;border-radius:8px;cursor:pointer;flex:none;font-size:14px}
+.modal{display:none;position:fixed;inset:0;background:rgba(20,24,40,.45);z-index:20;align-items:flex-end;justify-content:center}
+.modal .caixa{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px 24px}
+.modal h3{margin:0 0 6px;font-size:19px}
+.grid2{display:flex;gap:10px}
+.grid2>div{flex:1}
+.reg{padding:10px 0;border-top:1px solid var(--bor);display:flex;gap:8px}
+.reg:first-child{border-top:0}
+.reg .x{border:0;background:none;color:var(--sub);font-size:18px;cursor:pointer;align-self:flex-start}
+.dia{font-size:13px;font-weight:700;color:var(--sub);margin:14px 0 2px}
+.colunas{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:6px}
+.colunas div{flex:1;background:var(--pri);border-radius:3px 3px 0 0;min-height:2px}
+.colunas div.zero{background:#e3e5ee}
+.eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:4px}
+#carregando{display:none;position:fixed;inset:0;background:rgba(255,255,255,.6);z-index:30;align-items:center;justify-content:center}
+.spin{width:42px;height:42px;border:4px solid var(--pri2);border-top-color:var(--pri);border-radius:50%;animation:g .8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#263238;color:#fff;padding:12px 16px;border-radius:10px;font-size:15px;z-index:40;display:none;max-width:92%;text-align:center}
+#toast.erro{background:var(--err)}
+.vazio{text-align:center;padding:24px 14px}
+a{color:var(--pri)}
+</style>
+</head>
+<body>
+<header><h1>📚 Gerenciador de Estudos · MENC</h1><small id="sub">Carregando…</small></header>
+<main id="main"><div class="card vazio sub">Preparando sua área de estudos…<br><br>No primeiro acesso isso pode levar alguns segundos.</div></main>
+<nav style="display:none">
+  <button data-aba="estudar" onclick="irPara('estudar')"><b>⏱</b>Estudar</button>
+  <button data-aba="ciclos" onclick="irPara('ciclos')"><b>🔁</b>Ciclos</button>
+  <button data-aba="historico" onclick="irPara('historico')"><b>📊</b>Histórico</button>
+  <button data-aba="perfil" onclick="irPara('perfil')"><b>👤</b>Perfil</button>
+</nav>
+<div id="modal" class="modal" onclick="if(event.target===this)fecharModal()"><div class="caixa" id="modalCaixa"></div></div>
+<div id="carregando"><div class="spin"></div></div>
+<div id="toast"></div>
+
+<script>
+const TOKEN = (new URLSearchParams(location.search).get('a') || '').trim().toLowerCase();
+const TIPOS = ['Teoria', 'Questões', 'Revisão', 'Lei seca', 'Videoaula', 'Resumo', 'Simulado'];
+const LS = 'ge_timer_' + TOKEN;
+let S = null, ABA = 'estudar', HIST_DIAS = 7, HIST_LIM = 40, ED = null, REG_CTX = null, memTimer = null, wakeLock = null;
+
+/* ---------- utilitários ---------- */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function $(id) { return document.getElementById(id); }
+function val(id) { const e = $(id); return e ? e.value : ''; }
+function soma(arr, campo) { return arr.reduce((t, x) => t + (Number(x[campo]) || 0), 0); }
+function p2(n) { return String(n).padStart(2, '0'); }
+function dStr(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function hoje() { return dStr(new Date()); }
+function diasAtras(n) { const d = new Date(); d.setDate(d.getDate() - n); return dStr(d); }
+function hhmm(ts) { const d = new Date(ts); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function dataBR(s) { const p = String(s).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : s; }
+function fmtMin(m) { m = Math.round(m || 0); const h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? p2(r) : '') : r + 'min'; }
+function fmtRel(ms) { const s = Math.floor(ms / 1000); return p2(Math.floor(s / 3600)) + ':' + p2(Math.floor(s / 60) % 60) + ':' + p2(s % 60); }
+function nomeDia(s) { const d = new Date(s + 'T12:00:00'); return d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }); }
+
+function toast(msg, erro) {
+  const t = $('toast'); t.textContent = msg; t.className = erro ? 'erro' : ''; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, erro ? 5000 : 2500);
+}
+function carregando(on) { $('carregando').style.display = on ? 'flex' : 'none'; }
+function abrirModal(html) { $('modalCaixa').innerHTML = html; $('modal').style.display = 'flex'; }
+function fecharModal() { $('modal').style.display = 'none'; $('modalCaixa').innerHTML = ''; }
+
+const API = 'https://script.google.com/macros/s/AKfycbzokrPNoshQd-rTNNmgksYdX4XLtQcoBKzRxIkHrobgf9DJjjg4qWBhndB0sfo1T3QqxQ/exec';
+function api(fn, ...args) {
+  return fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', body: JSON.stringify({ fn: fn, args: [TOKEN].concat(args) }) })
+    .then(r => { if (!r.ok) throw new Error('Falha de conexão (' + r.status + '). Tente de novo.'); return r.json(); })
+    .then(j => { if (!j.ok) throw new Error(j.erro || 'Erro inesperado.'); return j.data; })
+    .catch(e => { throw new Error(/fetch|network|Load failed/i.test(e.message) ? 'Sem conexão. Verifique a internet e tente de novo.' : e.message); });
+}
+/** Chama o servidor, atualiza o estado e redesenha. Em erro mostra aviso e devolve null. */
+function chamar(fn, ...args) {
+  carregando(true);
+  return api(fn, ...args).then(s => {
+    carregando(false);
+    if (s && s.ciclos) { S = s; render(); }
+    return s;
+  }).catch(e => {
+    carregando(false);
+    toast((e && e.message) || String(e), true);
+    return null;
+  });
+}
+
+/* ---------- cronômetro (guardado no aparelho) ---------- */
+function lerTimer() { try { const t = localStorage.getItem(LS); return t ? JSON.parse(t) : memTimer; } catch (e) { return memTimer; } }
+function gravarTimer(t) { memTimer = t; try { if (t) localStorage.setItem(LS, JSON.stringify(t)); else localStorage.removeItem(LS); } catch (e) { } }
+function msTimer(t) { return t ? t.acumMs + (t.rodando ? Date.now() - t.desde : 0) : 0; }
+async function manterTela(on) {
+  try {
+    if (on && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+    else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) { }
+}
+
+function iniciar(k) {
+  const c = cicloAtivo(); if (!c) return;
+  const atual = lerTimer();
+  if (atual && !confirm('Há um cronômetro de "' + atual.disciplina + '" em andamento. Descartar e começar outro?')) return;
+  const agora = Date.now();
+  gravarTimer({ disciplina: c.itens[k].disciplina, cicloId: c.id, acumMs: 0, desde: agora, rodando: true, inicioSessao: agora });
+  manterTela(true); ABA = 'estudar'; render(); window.scrollTo(0, 0);
+}
+function pausar() { const t = lerTimer(); if (!t || !t.rodando) return; t.acumMs += Date.now() - t.desde; t.rodando = false; t.desde = null; gravarTimer(t); manterTela(false); render(); }
+function retomar() { const t = lerTimer(); if (!t || t.rodando) return; t.desde = Date.now(); t.rodando = true; gravarTimer(t); manterTela(true); render(); }
+function descartar() { if (!confirm('Descartar este cronômetro sem registrar?')) return; gravarTimer(null); manterTela(false); render(); }
+function encerrar() {
+  pausar();
+  const t = lerTimer(); if (!t) return;
+  abrirRegistro({
+    disciplina: t.disciplina, cicloId: t.cicloId, minutos: Math.max(1, Math.round(t.acumMs / 60000)),
+    data: dStr(new Date(t.inicioSessao)), inicio: hhmm(t.inicioSessao), fim: hhmm(Date.now()),
+  }, true);
+}
+setInterval(() => { const el = $('tempo'), t = lerTimer(); if (el && t) el.textContent = fmtRel(msTimer(t)); }, 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { const t = lerTimer(); if (t && t.rodando) manterTela(true); } });
+
+/* ---------- navegação ---------- */
+function cicloAtivo() { return S && S.ciclos.find(c => c.ativo); }
+function irPara(a) { ABA = a; HIST_LIM = 40; render(); window.scrollTo(0, 0); }
+
+function render() {
+  if (!S) return;
+  const nav = document.querySelector('nav');
+  $('sub').textContent = 'Olá, ' + S.nome.split(' ')[0] + (S.concurso ? ' · ' + S.concurso : '');
+  nav.style.display = 'flex';
+  nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.aba === ABA));
+  $('main').innerHTML = ABA === 'ciclos' ? telaCiclos() : ABA === 'historico' ? telaHistorico() : ABA === 'perfil' ? telaPerfil(false) : telaEstudar();
+}
+
+/* ---------- tela ESTUDAR ---------- */
+function cardTimer(t) {
+  return `<div class="card destaque"><h2>Estudando agora</h2>
+    <div class="disc-grande centro">${esc(t.disciplina)}</div>
+    <div class="tempo" id="tempo">${fmtRel(msTimer(t))}</div>
+    <div class="sub centro">${t.rodando ? 'Contando só o tempo líquido de estudo' : '⏸ Pausado: o tempo parado não conta'}</div>
+    ${t.rodando ? '<button class="btn grande sec" onclick="pausar()">⏸ Pausar</button>' : '<button class="btn grande" onclick="retomar()">▶ Retomar</button>'}
+    <button class="btn grande verde" onclick="encerrar()">■ Encerrar e registrar</button>
+    <button class="link" onclick="descartar()">Descartar cronômetro</button></div>`;
+}
+
+function telaEstudar() {
+  const c = cicloAtivo(), t = lerTimer(), regs = S.registros;
+  const r7 = regs.filter(r => r.data >= diasAtras(6));
+  let h = `<div class="stats">
+    <div><b>${fmtMin(soma(regs.filter(r => r.data === hoje()), 'minutos'))}</b><span>hoje</span></div>
+    <div><b>${fmtMin(soma(r7, 'minutos'))}</b><span>últimos 7 dias</span></div>
+    <div><b>${soma(r7, 'questoes')}</b><span>questões 7 dias</span></div></div>`;
+  if (t) h += cardTimer(t);
+  if (!c) {
+    return h + `<div class="card vazio"><p>Você ainda não tem um ciclo de estudos.</p>
+      <button class="btn" onclick="novoCiclo()">Criar meu primeiro ciclo</button>
+      <p class="sub">Ou peça ao seu mentor o código de um ciclo pronto e use “Importar código” na aba Ciclos.</p></div>`;
+  }
+  if (!t && c.tipo === 'ciclo' && c.itens[c.posicao]) {
+    const a = c.itens[c.posicao], falta = Math.max(0, a.minutosMeta - a.feitoVolta);
+    h += `<div class="card destaque"><h2>Próxima disciplina</h2>
+      <div class="disc-grande">${esc(a.disciplina)}</div>
+      <div class="sub">Faltam ${fmtMin(falta)} nesta volta (meta ${fmtMin(a.minutosMeta)})</div>
+      ${a.ondeParou ? `<div class="parou">📍 Você parou em: <b>${esc(a.ondeParou)}</b></div>` : ''}
+      <button class="btn grande" onclick="iniciar(${c.posicao})">▶ Iniciar</button></div>`;
+  }
+  if (!t && c.tipo === 'rotina') h += `<div class="card destaque"><h2>Rotina</h2><div class="sub">Escolha uma disciplina abaixo e toque em ▶ para começar.</div></div>`;
+
+  const semana = {};
+  if (c.tipo === 'rotina') r7.forEach(r => { semana[r.disciplina] = (semana[r.disciplina] || 0) + r.minutos; });
+  h += `<div class="card"><div class="linha"><h2 class="cresce">${esc(c.nome)}</h2><span class="tag">${c.tipo === 'ciclo' ? 'Volta ' + (c.voltas + 1) : 'Rotina'}</span></div>`;
+  c.itens.forEach((i, k) => {
+    const atual = c.tipo === 'ciclo' && k === c.posicao;
+    let info, barra = '';
+    if (c.tipo === 'ciclo') {
+      const pct = i.minutosMeta ? Math.min(100, Math.round(i.feitoVolta / i.minutosMeta * 100)) : 0;
+      info = (pct >= 100 ? '✓ ' : '') + fmtMin(i.feitoVolta) + ' / ' + fmtMin(i.minutosMeta);
+      barra = `<div class="barra"><i class="${pct >= 100 ? 'cheia' : ''}" style="width:${pct}%"></i></div>`;
+    } else {
+      info = fmtMin(semana[i.disciplina] || 0) + ' nos últimos 7 dias';
+    }
+    h += `<div class="item ${atual ? 'atual' : ''}"><div class="linha"><div class="cresce">
+      <div class="nome">${esc(i.disciplina)}</div><div class="sub">${info}${i.ondeParou ? ' · 📍 ' + esc(i.ondeParou) : ''}</div>${barra}</div>
+      <button class="play" title="Iniciar" onclick="iniciar(${k})">▶</button></div></div>`;
+  });
+  h += `<div class="linha acoes">${c.tipo === 'ciclo' ? `<button class="btn sec peq" onclick="chamar('pularDisciplina','${c.id}')">Pular disciplina</button>` : ''}
+    <button class="btn sec peq" onclick="abrirRegistro(null,false)">+ Registro manual</button></div></div>`;
+  return h;
+}
+
+/* ---------- registrar estudo ---------- */
+function todasDisciplinas() {
+  const s = new Set();
+  S.ciclos.forEach(c => c.itens.forEach(i => s.add(i.disciplina)));
+  S.registros.forEach(r => s.add(r.disciplina));
+  return Array.from(s).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+function abrirRegistro(pre, doTimer) {
+  const c = cicloAtivo();
+  if (!pre) {
+    const a = c && c.tipo === 'ciclo' ? c.itens[c.posicao] : null;
+    pre = { disciplina: a ? a.disciplina : '', cicloId: c ? c.id : '', minutos: '', data: hoje(), inicio: '', fim: '' };
+  }
+  REG_CTX = { cicloId: pre.cicloId, doTimer: !!doTimer, inicio: pre.inicio, fim: pre.fim };
+  const ciclo = S.ciclos.find(x => x.id === pre.cicloId);
+  const item = ciclo && ciclo.itens.find(i => i.disciplina === pre.disciplina);
+  abrirModal(`<h3>Registrar estudo</h3>
+    ${doTimer ? `<div class="sub">Sessão das ${esc(pre.inicio)} às ${esc(pre.fim)}. Confira o tempo líquido abaixo.</div>` : ''}
+    <label>Disciplina</label><input id="f_disc" list="lista_disc" value="${esc(pre.disciplina)}" autocomplete="off">
+    <datalist id="lista_disc">${todasDisciplinas().map(d => `<option value="${esc(d)}">`).join('')}</datalist>
+    <div class="grid2"><div><label>Data</label><input id="f_data" type="date" value="${esc(pre.data)}"></div>
+      <div><label>Tempo (minutos)</label><input id="f_min" type="number" inputmode="numeric" min="1" value="${esc(pre.minutos)}"></div></div>
+    <label>Tipo de estudo</label><select id="f_tipo">${TIPOS.map(t => `<option>${t}</option>`).join('')}</select>
+    <div class="grid2"><div><label>Questões feitas</label><input id="f_q" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+      <div><label>Acertos</label><input id="f_a" type="number" inputmode="numeric" min="0" placeholder="0"></div></div>
+    <label>Onde parou (para retomar depois)</label><input id="f_onde" value="${esc(item ? item.ondeParou : '')}" placeholder="Ex.: Aula 5, pág. 32 · Art. 37, §6º">
+    <label>Observações</label><textarea id="f_obs" placeholder="Dificuldades, assuntos para revisar…"></textarea>
+    <div class="linha acoes"><button class="btn sec" onclick="fecharModal()">Voltar</button>
+      <button class="btn cresce" onclick="salvarRegistro()">Salvar registro</button></div>`);
+}
+
+function salvarRegistro() {
+  const q = Number(val('f_q')) || 0, a = Number(val('f_a')) || 0;
+  if (!val('f_disc').trim()) return toast('Informe a disciplina.', true);
+  if (!(Number(val('f_min')) > 0)) return toast('Informe o tempo em minutos.', true);
+  if (a > q) return toast('Os acertos não podem passar do número de questões.', true);
+  const ctx = REG_CTX;
+  const r = {
+    cicloId: ctx.cicloId, disciplina: val('f_disc').trim(), data: val('f_data'), minutos: val('f_min'),
+    tipo: val('f_tipo'), questoes: q, acertos: a, ondeParou: val('f_onde'), obs: val('f_obs'),
+    inicio: ctx.inicio, fim: ctx.fim,
+  };
+  chamar('registrarEstudo', r).then(s => {
+    if (!s) return;
+    if (ctx.doTimer) { gravarTimer(null); manterTela(false); }
+    fecharModal(); render(); toast('Estudo registrado ✔');
+  });
+}
+
+/* ---------- tela CICLOS ---------- */
+function telaCiclos() {
+  let h = `<div class="linha acoes" style="margin:0 0 12px"><button class="btn" onclick="novoCiclo()">+ Novo ciclo</button>
+    <button class="btn sec" onclick="importar()">Importar código</button></div>`;
+  if (!S.ciclos.length) {
+    h += `<div class="card"><h2>Como funciona</h2>
+      <p><b>Ciclo:</b> as disciplinas seguem uma ordem e cada uma tem um tempo por volta. O app indica a próxima e, quando todas completam o tempo, começa uma nova volta.</p>
+      <p><b>Rotina:</b> sem ordem e sem tempo máximo. Você escolhe a disciplina do dia e o cronômetro soma as horas.</p></div>`;
+  }
+  S.ciclos.forEach(c => {
+    const total = soma(c.itens, 'minutosMeta');
+    h += `<div class="card ${c.ativo ? 'destaque' : ''}"><div class="linha"><div class="cresce"><b>${esc(c.nome)}</b></div>
+      ${c.ativo ? '<span class="tag ok">Em uso</span>' : ''}</div>
+      <div class="sub">${c.tipo === 'ciclo' ? 'Ciclo · ' + c.itens.length + ' disciplinas · ' + fmtMin(total) + ' por volta · ' + c.voltas + ' volta(s) completa(s)' : 'Rotina · ' + c.itens.length + ' disciplinas'}</div>
+      <div class="sub" style="margin-top:6px">${c.itens.map(i => esc(i.disciplina) + (c.tipo === 'ciclo' ? ' (' + fmtMin(i.minutosMeta) + ')' : '')).join(' · ')}</div>
+      <div class="linha acoes">
+        ${c.ativo ? '' : `<button class="btn peq" onclick="chamar('ativarCiclo','${c.id}')">Usar este</button>`}
+        <button class="btn sec peq" onclick="editarCiclo('${c.id}')">Editar</button>
+        <button class="btn sec peq" onclick="compartilhar('${c.id}')">Compartilhar</button>
+        ${c.tipo === 'ciclo' ? `<button class="btn sec peq" onclick="if(confirm('Zerar o progresso da volta atual?'))chamar('reiniciarVolta','${c.id}')">Reiniciar volta</button>` : ''}
+        <button class="btn perigo peq" onclick="if(confirm('Excluir o ciclo? Os registros de estudo continuam guardados.'))chamar('excluirCiclo','${c.id}')">Excluir</button>
+      </div></div>`;
+  });
+  return h;
+}
+
+function novoCiclo() { ED = { id: null, nome: '', tipo: 'ciclo', itens: [{ disciplina: '', minutosMeta: 60 }] }; abrirEditor(); }
+function editarCiclo(id) {
+  const c = S.ciclos.find(x => x.id === id); if (!c) return;
+  ED = { id: c.id, nome: c.nome, tipo: c.tipo, itens: c.itens.map(i => ({ disciplina: i.disciplina, minutosMeta: i.minutosMeta })) };
+  abrirEditor();
+}
+function edTipo(t) { ED.tipo = t; abrirEditor(); }
+function edAdd() { ED.itens.push({ disciplina: '', minutosMeta: 60 }); abrirEditor(); const ins = document.querySelectorAll('#e_itens input.cresce'); if (ins.length) ins[ins.length - 1].focus(); }
+function edRemover(k) { ED.itens.splice(k, 1); if (!ED.itens.length) ED.itens.push({ disciplina: '', minutosMeta: 60 }); abrirEditor(); }
+function edMover(k, d) { const j = k + d; if (j < 0 || j >= ED.itens.length) return; const t = ED.itens[k]; ED.itens[k] = ED.itens[j]; ED.itens[j] = t; abrirEditor(); }
+function edTotal() { const el = $('e_total'); if (el) el.textContent = fmtMin(soma(ED.itens, 'minutosMeta')); }
+
+function abrirEditor() {
+  const ciclo = ED.tipo === 'ciclo';
+  abrirModal(`<h3>${ED.id ? 'Editar' : 'Novo'} ${ciclo ? 'ciclo' : 'rotina'}</h3>
+    <label>Nome</label><input id="e_nome" value="${esc(ED.nome)}" oninput="ED.nome=this.value" placeholder="Ex.: TJBA – Técnico Judiciário">
+    <div class="seg"><button class="${ciclo ? 'on' : ''}" onclick="edTipo('ciclo')">Ciclo</button><button class="${ciclo ? '' : 'on'}" onclick="edTipo('rotina')">Rotina</button></div>
+    <div class="sub" style="margin-bottom:10px">${ciclo ? 'Ordem fixa e tempo por disciplina em cada volta. Disciplinas mais difíceis ou de maior peso merecem mais minutos.' : 'Sem ordem e sem tempo máximo: você escolhe a disciplina e o cronômetro soma as horas.'}</div>
+    <div id="e_itens">${ED.itens.map((i, k) => `<div class="ed-item"><span class="num">${k + 1}</span>
+      <input class="cresce" value="${esc(i.disciplina)}" placeholder="Disciplina" oninput="ED.itens[${k}].disciplina=this.value">
+      ${ciclo ? `<input class="min" type="number" inputmode="numeric" min="5" step="5" value="${esc(i.minutosMeta)}" oninput="ED.itens[${k}].minutosMeta=Number(this.value)||0;edTotal()">` : ''}
+      <button class="ic" onclick="edMover(${k},-1)">↑</button><button class="ic" onclick="edMover(${k},1)">↓</button><button class="ic" onclick="edRemover(${k})">✕</button></div>`).join('')}</div>
+    ${ciclo ? '<div class="sub">Minutos por disciplina. Total por volta: <b id="e_total"></b></div>' : ''}
+    <button class="btn sec peq" style="margin-top:10px" onclick="edAdd()">+ Disciplina</button>
+    <div class="linha acoes"><button class="btn sec" onclick="fecharModal()">Cancelar</button><button class="btn cresce" onclick="edSalvar()">Salvar</button></div>`);
+  edTotal();
+}
+
+function edSalvar() {
+  const eraVazio = !S.ciclos.length;
+  chamar('salvarCiclo', ED).then(s => {
+    if (!s) return;
+    fecharModal();
+    if (eraVazio) ABA = 'estudar';
+    render(); toast('Ciclo salvo ✔');
+  });
+}
+
+/* compartilhar / importar ciclo por código */
+function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
+function b64dec(s) { return decodeURIComponent(escape(atob(s))); }
+function compartilhar(id) {
+  const c = S.ciclos.find(x => x.id === id); if (!c) return;
+  const cod = 'GE1:' + b64enc(JSON.stringify({ n: c.nome, t: c.tipo, i: c.itens.map(i => [i.disciplina, i.minutosMeta]) }));
+  abrirModal(`<h3>Compartilhar “${esc(c.nome)}”</h3>
+    <div class="sub">Envie este código. Quem importar recebe só a organização das disciplinas, sem o seu progresso.</div>
+    <textarea id="cod" readonly style="min-height:110px;font-size:13px">${esc(cod)}</textarea>
+    <div class="linha acoes"><button class="btn sec" onclick="fecharModal()">Fechar</button><button class="btn cresce" onclick="copiar()">Copiar código</button></div>`);
+}
+function copiar() {
+  const el = $('cod'); el.focus(); el.select();
+  const ok = () => toast('Código copiado ✔');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.value).then(ok).catch(() => { document.execCommand('copy'); ok(); });
+  else { document.execCommand('copy'); ok(); }
+}
+function importar() {
+  abrirModal(`<h3>Importar ciclo</h3><div class="sub">Cole o código recebido (começa com GE1:).</div>
+    <textarea id="imp" style="min-height:110px;font-size:13px"></textarea>
+    <div class="linha acoes"><button class="btn sec" onclick="fecharModal()">Cancelar</button><button class="btn cresce" onclick="lerCodigo()">Continuar</button></div>`);
+}
+function lerCodigo() {
+  try {
+    const s = val('imp').trim().replace(/^GE1:/, '').replace(/\s+/g, '');
+    const o = JSON.parse(b64dec(s));
+    if (!o || !Array.isArray(o.i) || !o.i.length) throw new Error();
+    ED = { id: null, nome: String(o.n || 'Ciclo importado'), tipo: o.t === 'rotina' ? 'rotina' : 'ciclo', itens: o.i.map(x => ({ disciplina: String(x[0] || ''), minutosMeta: Number(x[1]) || 0 })) };
+    abrirEditor();
+    toast('Confira e toque em Salvar');
+  } catch (e) { toast('Código inválido. Copie o código completo.', true); }
+}
+
+/* ---------- tela HISTÓRICO ---------- */
+function telaHistorico() {
+  const ini = HIST_DIAS ? diasAtras(HIST_DIAS - 1) : '0000-00-00';
+  const rs = S.registros.filter(r => r.data >= ini);
+  const min = soma(rs, 'minutos'), q = soma(rs, 'questoes'), a = soma(rs, 'acertos');
+  const dias = new Set(rs.map(r => r.data)).size;
+  const per = [[7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [0, 'Tudo']];
+  let h = `<div class="seg" style="margin-top:0">${per.map(p => `<button class="${HIST_DIAS === p[0] ? 'on' : ''}" onclick="HIST_DIAS=${p[0]};HIST_LIM=40;render()">${p[1]}</button>`).join('')}</div>
+    <div class="stats"><div><b>${fmtMin(min)}</b><span>estudadas</span></div><div><b>${dias}</b><span>dias com estudo</span></div>
+    <div><b>${q}</b><span>questões</span></div><div><b>${q ? Math.round(a / q * 100) + '%' : '–'}</b><span>acertos</span></div></div>`;
+
+  if (HIST_DIAS === 7 || HIST_DIAS === 30) {
+    const cols = [];
+    for (let i = HIST_DIAS - 1; i >= 0; i--) { const d = diasAtras(i); cols.push({ d: d, m: soma(rs.filter(r => r.data === d), 'minutos') }); }
+    const max = Math.max(60, ...cols.map(c => c.m));
+    h += `<div class="card"><h2>Horas por dia</h2><div class="colunas">${cols.map(c => `<div class="${c.m ? '' : 'zero'}" title="${dataBR(c.d)}: ${fmtMin(c.m)}" style="height:${Math.max(2, Math.round(c.m / max * 100))}%"></div>`).join('')}</div>
+      <div class="eixo"><span>${dataBR(cols[0].d).slice(0, 5)}</span><span>maior dia: ${fmtMin(Math.max(...cols.map(c => c.m)))}</span><span>hoje</span></div></div>`;
+  }
+
+  const porD = {};
+  rs.forEach(r => { const o = porD[r.disciplina] = porD[r.disciplina] || { m: 0, q: 0, a: 0 }; o.m += r.minutos; o.q += r.questoes; o.a += r.acertos; });
+  const lista = Object.keys(porD).sort((x, y) => porD[y].m - porD[x].m);
+  if (lista.length) {
+    const max = porD[lista[0]].m || 1;
+    h += `<div class="card"><h2>Por disciplina</h2>${lista.map(d => { const o = porD[d]; return `<div class="item"><div class="linha"><div class="cresce nome">${esc(d)}</div><b>${fmtMin(o.m)}</b></div>
+      <div class="barra"><i style="width:${Math.round(o.m / max * 100)}%"></i></div>
+      ${o.q ? `<div class="sub">${o.q} questões · ${Math.round(o.a / o.q * 100)}% de acerto</div>` : ''}</div>`; }).join('')}</div>`;
+  }
+
+  const ord = rs.map((r, i) => [r, i]).sort((x, y) => (y[0].data.localeCompare(x[0].data)) || (y[1] - x[1])).map(x => x[0]);
+  if (!ord.length) return h + '<div class="card vazio sub">Nenhum estudo registrado neste período.</div>';
+  h += '<div class="card"><h2>Registros</h2>';
+  let diaAtual = '';
+  ord.slice(0, HIST_LIM).forEach(r => {
+    if (r.data !== diaAtual) { diaAtual = r.data; h += `<div class="dia">${esc(nomeDia(r.data))}</div>`; }
+    h += `<div class="reg"><div class="cresce"><div class="linha"><b class="cresce">${esc(r.disciplina)}</b><span>${fmtMin(r.minutos)}</span></div>
+      <div class="sub">${esc(r.tipo)}${r.inicio ? ' · ' + esc(r.inicio) + '–' + esc(r.fim) : ''}${r.questoes ? ' · ' + r.questoes + ' questões (' + r.acertos + ' certas)' : ''}</div>
+      ${r.ondeParou ? `<div class="sub">📍 ${esc(r.ondeParou)}</div>` : ''}${r.obs ? `<div class="sub">📝 ${esc(r.obs)}</div>` : ''}</div>
+      <button class="x" title="Excluir" onclick="excluirReg('${r.id}')">✕</button></div>`;
+  });
+  if (ord.length > HIST_LIM) h += `<button class="btn sec peq" style="width:100%;margin-top:10px" onclick="HIST_LIM+=40;render()">Mostrar mais</button>`;
+  return h + '</div>';
+}
+function excluirReg(id) { if (confirm('Excluir este registro? O tempo também sai do progresso do ciclo.')) chamar('excluirRegistro', id); }
+
+/* ---------- tela PERFIL ---------- */
+function telaPerfil() {
+  return `<div class="card"><h2>Seu perfil</h2>
+    <label>Nome</label><input id="p_nome" value="${esc(S.nome)}" placeholder="Seu nome">
+    <label>Concurso ou cargo que você estuda</label><input id="p_conc" value="${esc(S.concurso)}" placeholder="Ex.: TJBA – Técnico Judiciário">
+    <button class="btn grande" onclick="salvarPerfil()">Salvar</button></div>
+    <div class="card"><h2>Sobre este app</h2>
+      <div class="sub">Este é o seu link pessoal: não compartilhe com ninguém. Seus registros são acompanhados pelo seu mentor (${esc(S.mentorNome)}).</div>
+      <p class="sub"><b>Dica:</b> no navegador do celular, toque em “Adicionar à tela inicial” para abrir o app como um aplicativo. Mantenha esta página aberta enquanto o cronômetro corre; se a tela bloquear, o tempo continua sendo contado.</p></div>`;
+}
+function salvarPerfil() {
+  const nome = val('p_nome').trim();
+  if (!nome) return toast('Informe seu nome.', true);
+  chamar('salvarPerfil', { nome: nome, concurso: val('p_conc').trim() }).then(s => { if (s) toast('Perfil salvo ✔'); });
+}
+
+/* ---------- início ---------- */
+if (!TOKEN) {
+  $('main').innerHTML = '<div class="card vazio"><p>Link incompleto.</p><p class="sub">Abra o link pessoal que seu mentor enviou pelo WhatsApp.</p></div>';
+  $('sub').textContent = '';
+} else api('getState').then(s => {
+  S = s;
+  const t = lerTimer();
+  if (t && t.rodando) manterTela(true);
+  render();
+}).catch(e => {
+  $('main').innerHTML = `<div class="card vazio"><p>Não foi possível carregar.</p><p class="sub">${esc((e && e.message) || e)}</p>
+    <p class="sub">Atualize a página para tentar de novo.</p></div>`;
+});
+</script>
+</body>
+</html>
