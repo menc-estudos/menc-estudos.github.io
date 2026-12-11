@@ -298,8 +298,8 @@ function abrirRegistro(pre, doTimer) {
     <label>Tipo de estudo</label><select id="f_tipo">${TIPOS.map(t => `<option>${t}</option>`).join('')}</select>
     <div class="grid2"><div><label>Questões feitas</label><input id="f_q" type="number" inputmode="numeric" min="0" placeholder="0"></div>
       <div><label>Acertos</label><input id="f_a" type="number" inputmode="numeric" min="0" placeholder="0"></div></div>
+    <label>Assunto estudado / observações</label><textarea id="f_obs" placeholder="Ex.: Crase – regras gerais. Dúvida nos casos facultativos."></textarea>
     <label>Onde parou (para retomar depois)</label><input id="f_onde" value="${esc(item ? item.ondeParou : '')}" placeholder="Ex.: Aula 5, pág. 32 · Art. 37, §6º">
-    <label>Observações</label><textarea id="f_obs" placeholder="Dificuldades, assuntos para revisar…"></textarea>
     <div class="linha acoes"><button class="btn sec" onclick="fecharModal()">Voltar</button>
       <button class="btn cresce" onclick="salvarRegistro()">Salvar registro</button></div>`);
 }
