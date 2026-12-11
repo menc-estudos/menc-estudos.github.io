@@ -1,0 +1,14 @@
+{
+  "name": "Gerenciador de Estudos MENC",
+  "short_name": "Estudos MENC",
+  "description": "Ciclos, cronômetro e registro de estudos da mentoria MENC.",
+  "display": "standalone",
+  "background_color": "#3949ab",
+  "theme_color": "#3949ab",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

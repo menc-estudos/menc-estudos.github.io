@@ -9,7 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Estudos MENC">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%233949ab%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3EM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--pri:#3949ab;--acc:#3949ab;--head:#3949ab;--pri2:#e8eaf6;--txt:#1f2430;--sub:#6b7280;--bg:#f4f5fa;--card:#fff;--ok:#2e7d32;--ok2:#e8f5e9;--warn:#ef6c00;--err:#c62828;--bor:#e3e5ee;--soft:#eceef5;--zero:#e3e5ee;--perigo:#fdecea;--aviso:#fff8e1;--veu:rgba(255,255,255,.6);--campo:#fff;color-scheme:light}
 /* modo noturno: as mesmas variáveis com tons escuros */
@@ -121,7 +123,12 @@ function alternarTema() {
 <div id="toast"></div>
 
 <script>
-const TOKEN = (new URLSearchParams(location.search).get('a') || '').trim().toLowerCase();
+const TOKEN = (() => {
+  /* o link pessoal (?a=...) fica guardado no aparelho: o ícone da tela inicial continua abrindo o app do aluno */
+  let t = (new URLSearchParams(location.search).get('a') || '').trim().toLowerCase();
+  try { if (t) localStorage.setItem('ge_token', t); else t = localStorage.getItem('ge_token') || ''; } catch (e) { }
+  return t;
+})();
 const TIPOS = ['Teoria', 'Questões', 'Revisão', 'Lei seca', 'Videoaula', 'Resumo', 'Simulado'];
 const LS = 'ge_timer_' + TOKEN;
 let S = null, ABA = 'estudar', HIST_DIAS = 7, HIST_LIM = 40, ED = null, REG_CTX = null, memTimer = null, wakeLock = null;
