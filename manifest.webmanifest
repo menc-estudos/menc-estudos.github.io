@@ -3,7 +3,7 @@
   "short_name": "Estudos MENC",
   "description": "Ciclos, cronômetro e registro de estudos da mentoria MENC.",
   "display": "standalone",
-  "background_color": "#3949ab",
+  "background_color": "#0e2a36",
   "theme_color": "#3949ab",
   "lang": "pt-BR",
   "icons": [
